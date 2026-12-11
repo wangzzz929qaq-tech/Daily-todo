@@ -20,9 +20,25 @@
     .taskDetails{width:min(540px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;border:1px solid #d6e5dc;border-radius:24px;padding:24px;color:#17312d;background:#fff;box-shadow:0 22px 80px #17312d40}
     .taskDetails::backdrop{background:#10282299}.detailHeading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:15px;border-bottom:1px solid #e8efeb}
     .detailHeading h2{margin:0 0 5px;font-size:24px;overflow-wrap:anywhere}.detailHeading .icon{flex:none}.detailLabel{font-size:16px;margin:15px 0 6px}.detailText{white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;margin-bottom:16px}.detailText.muted{color:#61756f}.detailActions{display:flex;flex-wrap:wrap;gap:8px}.taskDetails form[hidden]{display:none}
+  </style><style>
+    .headerControls{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+    .planner{width:min(620px,calc(100% - 28px))}.planner [hidden]{display:none}
+    .planner fieldset{margin:0;padding:0;min-width:0;border:0;display:grid;gap:12px}
+    .planFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.planFields label{display:grid;gap:4px;min-width:0}
+    .planStatus{min-height:22px;margin:10px 0;color:#2e6a50;font-size:14px}.planStatus.planError{color:#9e352a}
+    .planFallback{margin-top:10px;padding:12px;border:1px solid #d6e5dc;border-radius:12px}.planFallback summary{cursor:pointer;font-weight:650}
+    .planFallback p{margin:8px 0;font-size:14px}.planFallback textarea{width:100%;resize:vertical;border:1px solid #d6e5dc;border-radius:9px;padding:8px;font:inherit;color:inherit}.planFallback label{display:block;margin-top:10px;font-size:14px;font-weight:650}
+    .planActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.planActions a{color:#276447;font-size:14px}.planner .primary:disabled{opacity:.55;cursor:default}
+    .planPreview{margin-top:16px;border-top:1px solid #e8efeb;padding-top:14px}.planPreview h3{margin:0 0 10px;font-size:17px}
+    .planItems{display:grid;gap:7px;margin-bottom:12px}.planItem{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;padding:10px;border:1px solid #e2ebe7;border-radius:11px;background:#f8fbf9;cursor:pointer}
+    .planItem input{width:20px;height:20px;accent-color:#248659}.planItem strong,.planItem time,.planItem small{display:block;overflow-wrap:anywhere}.planItem time,.planItem small{font-size:14px;color:#55726a}.planItem small{white-space:pre-wrap}
+    .planSaved{margin:10px 0 0;color:#246048;font-size:14px}.planSaved:empty{margin:0}
+    @media(max-width:760px){.headerControls{width:100%;justify-content:flex-start}.planner{padding:16px}.planFields{gap:6px}}
+    @media(max-width:350px){.planFields{grid-template-columns:1fr}}
   </style></head>
 <body><main>
-  <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></header>
+  <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="headerControls"><button id="openPlanner" class="primary" type="button" aria-haspopup="dialog">AI 制定计划</button><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></div></header>
+  <p class="planSaved" id="planSaved" role="status"></p>
   <section class="hero"><div><p>当天进度</p><strong id="progressText">0 / 0 已完成</strong><p id="progressMessage">从一件小事开始吧。</p></div><div class="ring" id="ring"><span id="percent">0%</span></div></section>
   <section class="panel calendar" aria-label="月日历"><div class="calendarTop"><h2 id="monthLabel" aria-live="polite"></h2><div class="calendarActions"><button class="secondary small" id="monthPrev" type="button" aria-label="上个月">上个月</button><button class="secondary small" id="monthNext" type="button" aria-label="下个月">下个月</button></div></div><p class="calendarHint">点选一天，或在日历上拖动、滑动选取一段日期。格内数字表示已完成 / 总数。</p>
     <div class="calendarGrid" id="calendarGrid"></div>
@@ -57,6 +73,35 @@
       <button type="button" class="secondary" id="cancelDescription">取消</button>
     </div>
   </form>
+</dialog>
+<dialog class="taskDetails planner" id="aiPlanner" aria-labelledby="planHeading">
+  <header class="detailHeading">
+    <div><h2 id="planHeading">AI 制定计划</h2><p class="muted">输入最终目标，预览拆分后的任务和日期。</p></div>
+    <button type="button" class="icon" id="closePlanner">关闭</button>
+  </header>
+  <form class="form" id="planForm">
+    <fieldset id="planControls">
+      <div><label for="planGoal">最终目标</label><textarea id="planGoal" rows="3" maxlength="1500" required autofocus placeholder="例如：下周五前完成汇报，每晚可以准备 45 分钟"></textarea></div>
+      <div class="planFields">
+        <label for="planStart">开始日期<input id="planStart" type="date" min="1900-01-01" max="9999-12-31" required></label>
+        <label for="planEnd">目标截止日期<input id="planEnd" type="date" min="1900-01-01" max="9999-12-31" required></label>
+      </div>
+      <button type="submit" class="primary" id="planGenerate">用本机 AI 生成</button>
+    </fieldset>
+  </form>
+  <p class="planStatus" id="planStatus" aria-live="polite"></p>
+  <details class="planFallback" id="planFallback">
+    <summary>用 ChatGPT 生成或导入计划</summary>
+    <p>复制指令发给 ChatGPT，再把它回复的 JSON 粘贴回来。</p>
+    <div class="planActions"><button type="button" class="secondary" id="planCopy">复制规划指令</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">打开 ChatGPT</a></div>
+    <textarea aria-label="可复制的规划指令" id="planPromptText" rows="4" readonly hidden></textarea>
+    <label for="planSource">粘贴计划</label><textarea id="planSource" rows="3" maxlength="100000" placeholder="粘贴 ChatGPT 返回的 JSON"></textarea>
+    <button type="button" class="secondary" id="planParse">预览计划</button>
+  </details>
+  <section class="planPreview" id="planPreview" tabindex="-1" aria-labelledby="planPreviewHeading" hidden>
+    <h3 id="planPreviewHeading">计划预览</h3><div class="planItems" id="planItems"></div>
+    <button type="button" class="primary" id="planAdd">加入清单</button>
+  </section>
 </dialog>
 <script>
 (() => {
@@ -406,6 +451,274 @@
     } catch {
       $('formError').textContent = '备份文件格式不正确。';
     }
+  };
+
+  const planner = $('aiPlanner');
+  const planGoal = $('planGoal');
+  const planStart = $('planStart');
+  const planEnd = $('planEnd');
+  const planStatus = $('planStatus');
+  const planSource = $('planSource');
+  const planGenerate = $('planGenerate');
+  const planAdd = $('planAdd');
+  const maxPlanTasks = 20;
+  const modelOptions = {
+    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    expectedOutputs: [{ type: 'text', languages: ['en'] }],
+  };
+  const translationPairs = [
+    { sourceLanguage: 'zh', targetLanguage: 'en' },
+    { sourceLanguage: 'en', targetLanguage: 'zh' },
+  ];
+  const planSchema = {
+    type: 'object',
+    properties: {
+      tasks: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: { date: { type: 'string' }, title: { type: 'string' }, description: { type: 'string' } },
+          required: ['date', 'title', 'description'],
+        },
+      },
+    },
+    required: ['tasks'],
+  };
+  let planDraft = [];
+  let planRun = null;
+
+  function planMessage(text, error = false) {
+    planStatus.textContent = text;
+    planStatus.classList.toggle('planError', error);
+  }
+
+  function validPlanDate(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '1900-01-01' && dateKey(parse(value)) === value;
+  }
+
+  function planInputs(requireGoal = true) {
+    const goal = planGoal.value.trim();
+    const start = planStart.value;
+    const end = planEnd.value;
+    if (requireGoal && !goal) throw Error('请先填写最终目标。');
+    if (!validPlanDate(start) || !validPlanDate(end) || end < start) throw Error('请选择有效的起止日期，截止日期应在开始日期当天或之后。');
+    return { goal, start, end };
+  }
+
+  function externalPrompt({ goal, start, end }) {
+    return [
+      '请为我的目标制定可执行的待办计划，用和目标相同的语言写任务名称及说明。',
+      `所有任务日期必须在 ${start} 至 ${end} 之间（含首尾），格式为 YYYY-MM-DD。`,
+      `按执行顺序拆分成 1 至 ${maxPlanTasks} 个具体步骤，日期顺序合理。每个标题不超过 100 字，描述写明怎样做或完成标准。`,
+      '仅返回可导入的 JSON 对象，无需额外说明。字段为 tasks 数组，每项含 date、title、description 三个字符串。',
+      `最终目标：${goal}`,
+    ].join('\n');
+  }
+
+  function parsePlan(text, { start, end }) {
+    if (text.length > 100000) throw Error('计划太长，请缩短后再试。');
+    const json = text.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1');
+    let data;
+    try { data = JSON.parse(json); }
+    catch { throw Error('无法读取计划。请粘贴 ChatGPT 返回的完整 JSON。'); }
+    if (!Array.isArray(data?.tasks) || !data.tasks.length || data.tasks.length > maxPlanTasks) {
+      throw Error(`计划需要包含 1 至 ${maxPlanTasks} 条任务。`);
+    }
+    return data.tasks.map((task, index) => {
+      const date = task?.date;
+      const title = typeof task?.title === 'string' ? task.title.trim() : '';
+      const description = typeof task?.description === 'string' ? task.description.trim() : '';
+      if (!validPlanDate(date) || date < start || date > end) throw Error(`第 ${index + 1} 条任务的日期无效或超出所选范围。`);
+      if (!title || title.length > 100 || description.length > 4000) throw Error(`第 ${index + 1} 条任务缺少标题，或标题、描述过长。`);
+      return { date, title, description };
+    }).sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function clearPlanPreview() {
+    planDraft = [];
+    $('planItems').replaceChildren();
+    $('planPreview').hidden = true;
+  }
+
+  function refreshPlanCount() {
+    const count = $('planItems').querySelectorAll('input:checked').length;
+    planAdd.disabled = count === 0;
+    planAdd.textContent = `加入清单（${count} 项）`;
+  }
+
+  function showPlan(tasks) {
+    clearPlanPreview();
+    planDraft = tasks;
+    for (const task of tasks) {
+      const row = document.createElement('label');
+      row.className = 'planItem';
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = true;
+      check.onchange = refreshPlanCount;
+      const content = document.createElement('span');
+      const title = document.createElement('strong');
+      title.textContent = task.title;
+      const date = document.createElement('time');
+      date.dateTime = task.date;
+      date.textContent = task.date;
+      content.append(date, title);
+      if (task.description) {
+        const note = document.createElement('small');
+        note.textContent = task.description;
+        content.append(note);
+      }
+      row.append(check, content);
+      $('planItems').append(row);
+    }
+    $('planPreview').hidden = false;
+    refreshPlanCount();
+    planMessage(`已生成 ${tasks.length} 项。勾选要加入清单的任务。`);
+    $('planPreview').focus();
+  }
+
+  $('openPlanner').onclick = () => {
+    if (!planStart.value) {
+      const start = selected >= today() ? selected : today();
+      const end = parse(start);
+      end.setDate(end.getDate() + 6);
+      planStart.value = start;
+      planEnd.value = rangeEnd && rangeEnd >= start ? rangeEnd : dateKey(end);
+    }
+    planGenerate.disabled = !globalThis.LanguageModel || Boolean(planRun);
+    if (!globalThis.LanguageModel) {
+      $('planFallback').open = true;
+      if (!planDraft.length) planMessage('当前浏览器不支持本机 AI，可用下方的 ChatGPT 方式。');
+    }
+    planner.showModal();
+  };
+
+  $('closePlanner').onclick = () => planner.close();
+  planner.addEventListener('close', () => {
+    if (planRun) planRun.abort();
+  });
+
+  for (const input of [planGoal, planStart, planEnd, planSource]) {
+    input.addEventListener('input', () => {
+      clearPlanPreview();
+      if (input !== planSource) $('planPromptText').hidden = true;
+    });
+  }
+
+  $('planCopy').onclick = async () => {
+    try {
+      const prompt = externalPrompt(planInputs());
+      const field = $('planPromptText');
+      field.value = prompt;
+      try {
+        await navigator.clipboard.writeText(prompt);
+        field.hidden = true;
+        planMessage('已复制。把指令发给 ChatGPT，再把回复贴回这里。');
+      } catch {
+        field.hidden = false;
+        field.select();
+        planMessage('请手动复制显示的指令。');
+      }
+    } catch (error) { planMessage(error.message, true); }
+  };
+
+  $('planParse').onclick = () => {
+    try { showPlan(parsePlan(planSource.value, planInputs(false))); }
+    catch (error) { clearPlanPreview(); planMessage(error.message, true); }
+  };
+
+  $('planForm').onsubmit = async event => {
+    event.preventDefault();
+    if (planRun) return;
+    let inputs;
+    try { inputs = planInputs(); }
+    catch (error) { planMessage(error.message, true); return; }
+    const chinese = /\p{Script=Han}/u.test(inputs.goal);
+    if (!globalThis.LanguageModel || (chinese && !globalThis.Translator)) {
+      $('planFallback').open = true;
+      planMessage('当前浏览器无法直接生成此计划。请使用下方的 ChatGPT 方式。');
+      return;
+    }
+
+    clearPlanPreview();
+    const run = new AbortController();
+    planRun = run;
+    $('planControls').disabled = true;
+    planGenerate.disabled = true;
+    $('planFallback').inert = true;
+    planMessage('正在准备本机 AI。首次使用可能需要下载模型。');
+    const resources = [];
+    const options = { signal: run.signal };
+    // These checks normally resolve quickly enough to keep the click's user activation for model downloads.
+    try {
+      const availability = await Promise.all([
+        LanguageModel.availability(modelOptions),
+        ...(chinese ? translationPairs.map(pair => Translator.availability(pair)) : []),
+      ]);
+      run.signal.throwIfAborted();
+      if (availability.includes('unavailable')) throw Error('Model unavailable');
+      const setups = [LanguageModel.create({ ...modelOptions, ...options })];
+      if (chinese) for (const pair of translationPairs) setups.push(Translator.create({ ...pair, ...options }));
+      const settled = await Promise.allSettled(setups);
+      for (const result of settled) if (result.status === 'fulfilled') resources.push(result.value);
+      if (settled.some(result => result.status === 'rejected')) throw Error('Model setup failed');
+      const [model, toEnglish, toChinese] = resources;
+      run.signal.throwIfAborted();
+      planMessage('正在拆分目标和安排日期…');
+      const goal = chinese ? await toEnglish.translate(inputs.goal, options) : inputs.goal;
+      const prompt = [
+        'Break the goal into concrete, achievable todo tasks. Use concise English titles and descriptions with a practical next action or outcome.',
+        `Use 1 to 12 tasks as appropriate. Assign each task a sensible date from ${inputs.start} through ${inputs.end}, inclusive, using YYYY-MM-DD.`,
+        `Goal: ${goal}`,
+      ].join('\n');
+      const result = await model.prompt(prompt, { ...options, responseConstraint: planSchema });
+      const tasks = parsePlan(result, inputs);
+      if (chinese) {
+        for (const task of tasks) {
+          task.title = await toChinese.translate(task.title, options);
+          if (task.description) task.description = await toChinese.translate(task.description, options);
+        }
+      }
+      run.signal.throwIfAborted();
+      showPlan(parsePlan(JSON.stringify({ tasks }), inputs));
+    } catch {
+      if (!run.signal.aborted) {
+        $('planFallback').open = true;
+        planMessage('本机 AI 这次未能生成可用的计划。可以重试，或用下方的 ChatGPT 方式。', true);
+      }
+    } finally {
+      for (const resource of resources) resource.destroy();
+      planRun = null;
+      $('planControls').disabled = false;
+      planGenerate.disabled = false;
+      $('planFallback').inert = false;
+    }
+  };
+
+  planAdd.onclick = () => {
+    const checks = [...$('planItems').querySelectorAll('input')];
+    const selectedTasks = planDraft.filter((_, index) => checks[index]?.checked);
+    if (!selectedTasks.length) return;
+    const added = selectedTasks.map(({ date, title, description }) => ({
+      id: crypto.randomUUID(), title, description, repeat: 'once', days: [], start: date,
+    }));
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      const current = validBackup(saved) ? saved : db;
+      const updated = { ...current, tasks: [...current.tasks, ...added] };
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      db = updated;
+    } catch {
+      planMessage('未能保存任务。请检查浏览器存储后重试。', true);
+      return;
+    }
+    clearPlanPreview();
+    planGoal.value = planStart.value = planEnd.value = planSource.value = '';
+    $('planPromptText').hidden = true;
+    planMessage('');
+    planner.close();
+    pickDates(added[0].start);
+    $('planSaved').textContent = `已加入 ${added.length} 项计划任务。`;
   };
 
   function refreshDate() {
