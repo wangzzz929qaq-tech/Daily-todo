@@ -6,13 +6,330 @@
   <style>
     :root{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17312d;background:#e9f3ef}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}main{max-width:1100px;margin:auto;padding:36px 22px 80px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:#4d7770;font-size:13px;font-weight:700}h1{font-size:clamp(36px,6vw,68px);line-height:1.06;margin:8px 0 12px;letter-spacing:-.05em}p{margin:0;color:#61756f}.dateNav{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:7px;box-shadow:0 8px 28px #1f514012}.dateNav button,.icon{border:0;background:#eff6f3;border-radius:12px;padding:10px 14px;color:#17312d}.dateNav button:hover,.icon:hover{background:#dceee7}.dateNav strong{min-width:150px;text-align:center}.hero{margin-top:30px;padding:27px 30px;border-radius:27px;background:#153c34;color:white;display:grid;grid-template-columns:1fr auto;gap:25px;align-items:center}.hero p{color:#c9e5d9}.hero strong{font-size:32px}.ring{width:125px;height:125px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#a8ebbb var(--pct),#397263 0)}.ring span{width:96px;height:96px;background:#153c34;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;margin-top:20px}.panel{background:#fff;border-radius:24px;padding:24px;box-shadow:0 8px 28px #1f51400c}.panel h2{font-size:22px;margin:0 0 6px;letter-spacing:-.03em}.panelHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.muted{font-size:14px;color:#73867e}.task{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid #e8efeb}.task:last-child{border:0}.task input[type=checkbox]{width:23px;height:23px;accent-color:#2f9d70;cursor:pointer;flex:none}.task .body{flex:1;min-width:0}.task .name{font-weight:650;overflow-wrap:anywhere}.task.done .name{text-decoration:line-through;color:#8a9e95}.tag{display:inline-block;margin-top:3px;color:#558579;font-size:13px}.task .icon{font-size:14px;padding:7px 10px}.empty{padding:28px 4px;text-align:center;color:#768c82}.form{display:grid;gap:12px;margin-top:14px}.form label{font-size:14px;font-weight:650}.form input,.form select{width:100%;border:1px solid #d6e5dc;border-radius:12px;padding:11px 12px;background:#fbfdfb;color:#17312d}.form input:focus,.form select:focus{outline:2px solid #a2d9bb;border-color:#519f76}.days{display:none;flex-wrap:wrap;gap:5px}.days.show{display:flex}.days label{font-weight:400}.days input{width:auto}.days span{display:inline-block;padding:7px 10px;border-radius:10px;background:#eef5f0}.days input:checked+span{background:#bce8cb}.primary{border:0;background:#248659;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700}.primary:hover{background:#196e48}.secondary{border:1px solid #d5e5dc;background:white;border-radius:12px;padding:10px 14px;color:#295d45}.small{font-size:13px}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.hint{margin-top:17px;font-size:13px;line-height:1.5}.today{white-space:nowrap}.error{color:#a34233;font-size:13px;min-height:18px}@media(max-width:760px){main{padding:24px 14px 70px}.top{align-items:flex-start;flex-direction:column}.dateNav{width:100%;justify-content:space-between}.hero{padding:22px}.layout{grid-template-columns:1fr}.ring{width:92px;height:92px}.ring span{width:70px;height:70px;font-size:19px}}
   </style>
-</head>
+<style>
+    .calendar{margin-top:20px}.calendarTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.calendarTop h2{margin:0;font-size:23px}.calendarActions{display:flex;gap:7px}.calendarHint{font-size:14px;color:#61756f;margin-bottom:14px}.calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;touch-action:none;user-select:none}.weekDay{text-align:center;color:#688076;font-weight:700;padding:7px 0;font-size:14px}.dayCell{min-height:72px;border:1px solid #e0ebe4;background:#f8fbf8;border-radius:14px;text-align:left;padding:9px;color:#17312d;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}.dayCell:hover{border-color:#79b694;background:#edf8ef}.dayCell.other{opacity:.42}.dayCell.todayCell .dayNumber{background:#248659;color:#fff;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}.dayCell.selectedCell{outline:2px solid #25885c}.dayCell.inRange{background:#c7edcf;border-color:#7cbd93}.dayNumber{font-weight:700}.dayCount{font-size:12px;color:#477a61}.rangeSummary{margin-top:14px;font-size:14px;color:#235f43;font-weight:650;min-height:21px}.rangeSummary button{border:0;background:transparent;color:#1f764c;text-decoration:underline;margin-left:8px;padding:0}.formTarget{padding:9px 11px;background:#edf7ef;border-radius:11px;font-size:14px;color:#276447;font-weight:650}@media(max-width:760px){.dayCell{min-height:56px;padding:5px}.calendarGrid{gap:4px}.dayCount{font-size:11px}.calendarTop h2{font-size:20px}}
+  </style><style>
+    .dayCell{touch-action:none}.calendarGrid{touch-action:auto}.dayCell.other{opacity:1;color:#627a71;background:#f1f5f3}.dayCell.other.inRange{background:#c7edcf}.dayCell.selectedCell{outline-offset:-2px}.dayCell:focus-visible{box-shadow:0 0 0 3px #144c37;z-index:1}.rangeSummary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.rangeSummary button{margin:0;font:inherit}.rangeSummary a{color:#1f764c}.rangePicker{margin-top:12px;font-size:14px;color:#325c4c}.rangePicker summary{cursor:pointer;width:fit-content}.rangeFields{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:10px}.rangeFields label{display:grid;gap:4px}.rangeFields input{min-width:0;border:1px solid #d6e5dc;border-radius:10px;padding:8px;color:#17312d}.dayCount{font-size:13px}#title{scroll-margin-top:24px}
+    @media(max-width:440px){.calendar{padding:16px}.calendarActions .secondary{padding:8px}.weekDay{font-size:13px}.dayCell{padding:4px}.dayCount{font-size:12px}}
+  </style></head>
 <body><main>
   <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></header>
-  <section class="hero"><div><p>今日进度</p><strong id="progressText">0 / 0 已完成</strong><p id="progressMessage">从一件小事开始吧。</p></div><div class="ring" id="ring"><span id="percent">0%</span></div></section>
+  <section class="hero"><div><p>当天进度</p><strong id="progressText">0 / 0 已完成</strong><p id="progressMessage">从一件小事开始吧。</p></div><div class="ring" id="ring"><span id="percent">0%</span></div></section>
+  <section class="panel calendar" aria-label="月日历"><div class="calendarTop"><h2 id="monthLabel" aria-live="polite"></h2><div class="calendarActions"><button class="secondary small" id="monthPrev" type="button" aria-label="上个月">上个月</button><button class="secondary small" id="monthNext" type="button" aria-label="下个月">下个月</button></div></div><p class="calendarHint">点选一天，或在日历上拖动、滑动选取一段日期。格内数字表示已完成 / 总数。</p>
+    <div class="calendarGrid" id="calendarGrid"></div>
+    <div class="rangeSummary"><span id="rangeSummary" aria-live="polite"></span><button type="button" id="clearRange" hidden>清除范围</button><a href="#title">添加任务</a></div>
+    <details class="rangePicker">
+      <summary>输入起止日期</summary>
+      <form id="rangeForm" class="rangeFields">
+        <label for="rangeStart">开始日期<input type="date" id="rangeStart" min="1900-01-01" max="9999-12-31" required></label>
+        <label for="rangeEnd">结束日期<input type="date" id="rangeEnd" min="1900-01-01" max="9999-12-31" required></label>
+        <button class="secondary small" type="submit">应用范围</button>
+      </form>
+    </details></section>
   <div class="layout"><section class="panel"><div class="panelHead"><div><h2>当天任务</h2><div class="muted" id="dayInfo"></div></div></div><div id="taskList"></div></section>
-  <aside class="panel"><h2>添加任务</h2><p class="muted">周期任务会按规则每天自动出现在清单中。</p><form class="form" id="taskForm"><div><label for="title">任务名称</label><input id="title" maxlength="100" required placeholder="例如：阅读 20 分钟"></div><div><label for="repeat">重复方式</label><select id="repeat"><option value="once">仅这一天</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周指定日期</option><option value="monthly">每月同一天</option></select></div><div class="days" id="days"><label><input type="checkbox" value="1"><span>周一</span></label><label><input type="checkbox" value="2"><span>周二</span></label><label><input type="checkbox" value="3"><span>周三</span></label><label><input type="checkbox" value="4"><span>周四</span></label><label><input type="checkbox" value="5"><span>周五</span></label><label><input type="checkbox" value="6"><span>周六</span></label><label><input type="checkbox" value="0"><span>周日</span></label></div><div id="formError" class="error" role="alert"></div><button class="primary" type="submit">加入清单</button></form><div class="tools"><button class="secondary small" id="export" type="button">导出备份</button><button class="secondary small" id="importButton" type="button">导入备份</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint">数据保存在当前浏览器。换设备或清除浏览器数据前，请导出备份。勾选记录按日期独立保存。</p></aside></div>
+  <aside class="panel"><h2>添加任务</h2><p class="muted">周期任务会按规则每天自动出现在清单中。</p><form class="form" id="taskForm"><div class="formTarget" id="formTarget" aria-live="polite"></div><div><label for="title">任务名称</label><input id="title" maxlength="100" required placeholder="例如：阅读 20 分钟"></div><div><label for="repeat">重复方式</label><select id="repeat"><option value="once">仅这一天</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周指定日期</option><option value="monthly">每月同一天</option></select></div><div class="days" id="days"><label><input type="checkbox" value="1"><span>周一</span></label><label><input type="checkbox" value="2"><span>周二</span></label><label><input type="checkbox" value="3"><span>周三</span></label><label><input type="checkbox" value="4"><span>周四</span></label><label><input type="checkbox" value="5"><span>周五</span></label><label><input type="checkbox" value="6"><span>周六</span></label><label><input type="checkbox" value="0"><span>周日</span></label></div><div id="formError" class="error" role="alert"></div><button class="primary" type="submit">加入清单</button></form><div class="tools"><button class="secondary small" id="export" type="button">导出备份</button><button class="secondary small" id="importButton" type="button">导入备份</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint">数据保存在当前浏览器。换设备或清除浏览器数据前，请导出备份。勾选记录按日期独立保存。</p></aside></div>
 </main><script>
-(()=>{const KEY='daily-todo-v1';const $=id=>document.getElementById(id);const pad=n=>String(n).padStart(2,'0');const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const today=()=>dateKey(new Date());let selected=today();let db;try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{db={}}if(!Array.isArray(db.tasks))db.tasks=[];if(!db.done||typeof db.done!=='object')db.done={};const save=()=>localStorage.setItem(KEY,JSON.stringify(db));const labels={once:'单次任务',daily:'每天',weekdays:'工作日',weekly:'每周',monthly:'每月'};function appears(t,key){if(key<t.start)return false;const d=parse(key);if(t.repeat==='once')return key===t.start;if(t.repeat==='daily')return true;if(t.repeat==='weekdays')return d.getDay()>=1&&d.getDay()<=5;if(t.repeat==='weekly')return Array.isArray(t.days)&&t.days.includes(d.getDay());if(t.repeat==='monthly')return d.getDate()===parse(t.start).getDate();return false}function render(){const d=parse(selected);$('dateLabel').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'short'}).format(d);$('dayInfo').textContent=selected===today()?'今天 · 保持节奏':selected;const list=db.tasks.filter(t=>appears(t,selected));const done=db.done[selected]||{};const count=list.filter(t=>done[t.id]).length;const pct=list.length?Math.round(count/list.length*100):0;$('progressText').textContent=`${count} / ${list.length} 已完成`;$('percent').textContent=`${pct}%`;$('ring').style.setProperty('--pct',pct+'%');$('progressMessage').textContent=list.length?(count===list.length?'今天的任务都完成了，做得好！':'一步一步来，每完成一项都算进步。'):'从一件小事开始吧。';$('taskList').replaceChildren();if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent='这一天还没有任务。添加一项，开始行动吧。';$('taskList').append(e)}for(const t of list){const row=document.createElement('div');row.className='task'+(done[t.id]?' done':'');const box=document.createElement('input');box.type='checkbox';box.checked=!!done[t.id];box.setAttribute('aria-label','完成 '+t.title);box.onchange=()=>{db.done[selected]??={};if(box.checked)db.done[selected][t.id]=true;else delete db.done[selected][t.id];save();render()};const body=document.createElement('div');body.className='body';const name=document.createElement('div');name.className='name';name.textContent=t.title;const tag=document.createElement('div');tag.className='tag';tag.textContent=labels[t.repeat]||'任务';body.append(name,tag);const del=document.createElement('button');del.className='icon';del.textContent='删除';del.setAttribute('aria-label','删除 '+t.title);del.onclick=()=>{if(!confirm(`删除“${t.title}”？周期任务的未来安排也会删除。`))return;db.tasks=db.tasks.filter(x=>x.id!==t.id);save();render()};row.append(box,body,del);$('taskList').append(row)}}$('prev').onclick=()=>{const d=parse(selected);d.setDate(d.getDate()-1);selected=dateKey(d);render()};$('next').onclick=()=>{const d=parse(selected);d.setDate(d.getDate()+1);selected=dateKey(d);render()};$('today').onclick=()=>{selected=today();render()};$('repeat').onchange=()=>{$('days').classList.toggle('show',$('repeat').value==='weekly')};$('taskForm').onsubmit=e=>{e.preventDefault();const title=$('title').value.trim();const repeat=$('repeat').value;const days=[...$('days').querySelectorAll('input:checked')].map(x=>Number(x.value));$('formError').textContent='';if(!title)return;if(repeat==='weekly'&&!days.length){$('formError').textContent='请至少选择一个星期。';return}db.tasks.push({id:crypto.randomUUID(),title,repeat,days,start:selected});save();$('title').value='';render()};$('export').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='每日待办备份-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.tasks)||!obj.done||typeof obj.done!=='object')throw Error();if(!confirm('导入备份会替换当前浏览器中的全部任务和记录，继续吗？'))return;db={tasks:obj.tasks,done:obj.done};save();render()}catch{$('formError').textContent='备份文件格式不正确。'}e.target.value=''};render();setInterval(()=>{if(selected===lastToday){const now=today();if(now!==lastToday){selected=now;render()}}lastToday=today()},30000);let lastToday=today()})();
-</script></body></html>
+(() => {
+  const storageKey = 'daily-todo-v1';
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const dateKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const parse = key => new Date(...key.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)));
+  const today = () => dateKey(new Date());
+  const monthStart = date => new Date(date.getFullYear(), date.getMonth(), 1);
+  const monthFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long' });
+  const dayFormat = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' });
+  const labels = { once: '单次任务', daily: '每天', weekdays: '工作日', weekly: '每周', monthly: '每月' };
+  const grid = $('calendarGrid');
+  const repeat = $('repeat');
+  let lastToday = today();
+  let selected = lastToday;
+  let rangeEnd = null;
+  let viewMonth = monthStart(parse(selected));
+  let drag = null;
+  let db = { tasks: [], done: {} };
 
+  function validBackup(data) {
+    return Array.isArray(data?.tasks) && data.done && typeof data.done === 'object';
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (validBackup(saved)) db = saved;
+  } catch { /* Start with an empty list if the saved data cannot be read. */ }
+
+  const save = () => localStorage.setItem(storageKey, JSON.stringify(db));
+
+  function appears(task, key) {
+    if (key < task.start || (task.end && key > task.end)) return false;
+    const date = parse(key);
+    const weekday = date.getDay();
+    switch (task.repeat) {
+      case 'once': return Boolean(task.end) || key === task.start;
+      case 'daily': return true;
+      case 'weekdays': return weekday >= 1 && weekday <= 5;
+      case 'weekly': return task.days?.includes(weekday);
+      case 'monthly': return date.getDate() === parse(task.start).getDate();
+      default: return false;
+    }
+  }
+
+  function pickDates(first, last = first, keepMonth = false) {
+    [selected, rangeEnd] = [first, last].sort();
+    if (rangeEnd === selected) rangeEnd = null;
+    if (!keepMonth) viewMonth = monthStart(parse(first));
+    render();
+  }
+
+  function paintSelection() {
+    const [start, end] = drag ? [drag.start, drag.end].sort() : [selected, rangeEnd || selected];
+    for (const cell of grid.querySelectorAll('.dayCell')) {
+      const key = cell.dataset.date;
+      cell.classList.toggle('selectedCell', key === start);
+      cell.classList.toggle('inRange', start !== end && key >= start && key <= end);
+      cell.setAttribute('aria-pressed', String(key >= start && key <= end));
+    }
+  }
+
+  function renderCalendar() {
+    const focusedDate = grid.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+    const now = today();
+    $('monthLabel').textContent = monthFormat.format(viewMonth);
+    const days = document.createDocumentFragment();
+    for (const weekday of ['一', '二', '三', '四', '五', '六', '日']) {
+      const label = document.createElement('div');
+      label.className = 'weekDay';
+      label.textContent = `周${weekday}`;
+      days.append(label);
+    }
+    const offset = (viewMonth.getDay() + 6) % 7;
+    const year = viewMonth.getFullYear();
+    const month = viewMonth.getMonth();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const count = Math.ceil((offset + lastDay) / 7) * 7;
+    for (let i = 0; i < count; i++) {
+      const date = new Date(year, month, 1 - offset + i);
+      const key = dateKey(date);
+      const tasks = db.tasks.filter(task => appears(task, key));
+      const complete = tasks.filter(task => db.done[key]?.[task.id]).length;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'dayCell';
+      cell.classList.toggle('other', date.getMonth() !== month);
+      cell.classList.toggle('todayCell', key === now);
+      if (key === now) cell.setAttribute('aria-current', 'date');
+      cell.dataset.date = key;
+      cell.setAttribute('aria-label', `${key}，${tasks.length} 项任务，已完成 ${complete} 项`);
+      const number = document.createElement('span');
+      number.className = 'dayNumber';
+      number.textContent = date.getDate();
+      cell.append(number);
+      if (tasks.length) {
+        const total = document.createElement('span');
+        total.className = 'dayCount';
+        total.textContent = `${complete}/${tasks.length}`;
+        cell.append(total);
+      }
+      days.append(cell);
+    }
+    grid.replaceChildren(days);
+    paintSelection();
+    if (focusedDate) grid.querySelector(`[data-date="${focusedDate}"]`)?.focus({ preventScroll: true });
+  }
+
+  function renderSelection() {
+    const target = rangeEnd ? `${selected} 至 ${rangeEnd}` : selected;
+    $('rangeStart').value = selected;
+    $('rangeEnd').value = rangeEnd || selected;
+    $('rangeSummary').textContent = `已选 ${target}`;
+    $('clearRange').hidden = !rangeEnd;
+    $('formTarget').textContent = `添加到 ${target}`;
+    const once = repeat.querySelector('option[value="once"]');
+    const daily = repeat.querySelector('option[value="daily"]');
+    once.textContent = rangeEnd ? '范围内每天' : '仅这一天';
+    daily.hidden = Boolean(rangeEnd);
+    if (rangeEnd && repeat.value === 'daily') repeat.value = 'once';
+    $('days').classList.toggle('show', repeat.value === 'weekly');
+  }
+
+  function renderTasks() {
+    $('dateLabel').textContent = dayFormat.format(parse(selected));
+    $('dayInfo').textContent = selected === today() ? `今天 · ${selected}` : selected;
+    const tasks = db.tasks.filter(task => appears(task, selected));
+    const done = db.done[selected] || {};
+    const complete = tasks.filter(task => done[task.id]).length;
+    const percent = tasks.length ? Math.round(complete / tasks.length * 100) : 0;
+    $('progressText').textContent = `${complete} / ${tasks.length} 已完成`;
+    $('percent').textContent = `${percent}%`;
+    $('ring').style.setProperty('--pct', `${percent}%`);
+    $('progressMessage').textContent = tasks.length ? (complete === tasks.length ? '当天任务已全部完成。' : `还有 ${tasks.length - complete} 项待完成。`) : '这一天还没有任务。';
+    const list = $('taskList');
+    list.replaceChildren();
+    if (!tasks.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '这一天还没有任务。';
+      list.append(empty);
+    }
+    for (const task of tasks) {
+      const row = document.createElement('div');
+      row.className = done[task.id] ? 'task done' : 'task';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = Boolean(done[task.id]);
+      box.setAttribute('aria-label', `完成 ${task.title}`);
+      box.onchange = () => {
+        db.done[selected] ??= {};
+        if (box.checked) db.done[selected][task.id] = true;
+        else delete db.done[selected][task.id];
+        save();
+        render();
+      };
+      const body = document.createElement('div');
+      body.className = 'body';
+      const title = document.createElement('div');
+      title.className = 'name';
+      title.textContent = task.title;
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = task.end ? `${task.start} 至 ${task.end} · ${task.repeat === 'once' ? '每天' : labels[task.repeat]}` : labels[task.repeat];
+      body.append(title, tag);
+      const remove = document.createElement('button');
+      remove.className = 'icon';
+      remove.textContent = '删除';
+      remove.setAttribute('aria-label', `删除 ${task.title}`);
+      remove.onclick = () => {
+        if (!confirm(`删除“${task.title}”？这项任务会从所有日期移除。`)) return;
+        db.tasks = db.tasks.filter(item => item.id !== task.id);
+        save();
+        render();
+      };
+      row.append(box, body, remove);
+      list.append(row);
+    }
+  }
+
+  function render() {
+    renderCalendar();
+    renderSelection();
+    renderTasks();
+  }
+
+  function shiftDay(delta) {
+    const date = parse(selected);
+    date.setDate(date.getDate() + delta);
+    pickDates(dateKey(date));
+  }
+  function shiftMonth(delta) {
+    viewMonth.setMonth(viewMonth.getMonth() + delta);
+    renderCalendar();
+  }
+  $('prev').onclick = () => shiftDay(-1);
+  $('next').onclick = () => shiftDay(1);
+  $('today').onclick = () => pickDates(today());
+  $('monthPrev').onclick = () => shiftMonth(-1);
+  $('monthNext').onclick = () => shiftMonth(1);
+  $('clearRange').onclick = () => pickDates(selected);
+  $('rangeForm').onsubmit = event => {
+    event.preventDefault();
+    const start = $('rangeStart').value;
+    const end = $('rangeEnd').value;
+    pickDates(start, end);
+  };
+
+  function dateUnderPointer(event) {
+    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest('.dayCell');
+    return cell && grid.contains(cell) ? cell.dataset.date : null;
+  }
+
+  grid.addEventListener('pointerdown', event => {
+    const cell = event.target.closest('.dayCell');
+    if (!cell || event.button !== 0 || !event.isPrimary || drag) return;
+    drag = { pointerId: event.pointerId, start: cell.dataset.date, end: cell.dataset.date };
+    grid.setPointerCapture(event.pointerId);
+    paintSelection();
+  });
+  grid.addEventListener('pointermove', event => {
+    if (drag?.pointerId !== event.pointerId) return;
+    const key = dateUnderPointer(event);
+    if (key && key !== drag.end) {
+      drag.end = key;
+      paintSelection();
+    }
+  });
+  grid.addEventListener('pointerup', event => {
+    if (drag?.pointerId !== event.pointerId) return;
+    const { start, end } = drag;
+    const finish = dateUnderPointer(event) || end;
+    drag = null;
+    pickDates(start, finish, start !== finish);
+  });
+  grid.addEventListener('lostpointercapture', event => {
+    if (drag?.pointerId !== event.pointerId) return;
+    drag = null;
+    paintSelection();
+  });
+  grid.addEventListener('click', event => {
+    const key = event.target.closest('.dayCell')?.dataset.date;
+    if (key && event.detail === 0) pickDates(key);
+  });
+
+  repeat.onchange = () => $('days').classList.toggle('show', repeat.value === 'weekly');
+  $('taskForm').onsubmit = event => {
+    event.preventDefault();
+    const title = $('title').value.trim();
+    const days = [...$('days').querySelectorAll('input:checked')].map(box => Number(box.value));
+    $('formError').textContent = '';
+    if (!title) return;
+    if (repeat.value === 'weekly' && !days.length) {
+      $('formError').textContent = '请至少选择一个星期。';
+      return;
+    }
+    const task = { id: crypto.randomUUID(), title, repeat: repeat.value, days, start: selected };
+    if (rangeEnd) task.end = rangeEnd;
+    db.tasks.push(task);
+    save();
+    $('title').value = '';
+    render();
+    $('title').focus({ preventScroll: true });
+  };
+
+  $('export').onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `每日待办备份-${today()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('importButton').onclick = () => $('importFile').click();
+  $('importFile').onchange = async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    $('formError').textContent = '';
+    try {
+      const backup = JSON.parse(await file.text());
+      if (!validBackup(backup)) throw Error('Invalid backup');
+      if (!confirm('导入备份会替换当前浏览器中的全部任务和记录，继续吗？')) return;
+      db = { tasks: backup.tasks, done: backup.done };
+      save();
+      render();
+    } catch {
+      $('formError').textContent = '备份文件格式不正确。';
+    }
+  };
+
+  function refreshDate() {
+    const now = today();
+    if (now === lastToday || drag) return;
+    const followToday = !rangeEnd && selected === lastToday && monthStart(parse(selected)).getTime() === viewMonth.getTime();
+    lastToday = now;
+    if (followToday) pickDates(now);
+    else renderCalendar();
+  }
+  document.addEventListener('visibilitychange', refreshDate);
+  setInterval(refreshDate, 30000);
+  render();
+})();
+</script></body></html>
