@@ -11,6 +11,15 @@
   </style><style>
     .dayCell{touch-action:none}.calendarGrid{touch-action:auto}.dayCell.other{opacity:1;color:#627a71;background:#f1f5f3}.dayCell.other.inRange{background:#c7edcf}.dayCell.selectedCell{outline-offset:-2px}.dayCell:focus-visible{box-shadow:0 0 0 3px #144c37;z-index:1}.rangeSummary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.rangeSummary button{margin:0;font:inherit}.rangeSummary a{color:#1f764c}.rangePicker{margin-top:12px;font-size:14px;color:#325c4c}.rangePicker summary{cursor:pointer;width:fit-content}.rangeFields{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:10px}.rangeFields label{display:grid;gap:4px}.rangeFields input{min-width:0;border:1px solid #d6e5dc;border-radius:10px;padding:8px;color:#17312d}.dayCount{font-size:13px}#title{scroll-margin-top:24px}
     @media(max-width:440px){.calendar{padding:16px}.calendarActions .secondary{padding:8px}.weekDay{font-size:13px}.dayCell{padding:4px}.dayCount{font-size:12px}}
+  </style><style>
+    .form textarea{display:block;width:100%;min-height:82px;resize:vertical;border:1px solid #d6e5dc;border-radius:12px;padding:11px 12px;background:#fbfdfb;color:#17312d;font:inherit}
+    .form textarea:focus{outline:2px solid #a2d9bb;border-color:#519f76}
+    .taskDetailButton{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:44px;padding:5px 7px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left}
+    .taskDetailButton:hover{background:#eff6f3}.taskDetailButton:focus-visible{outline:2px solid #248659;outline-offset:2px}
+    .taskDetailButton .name,.taskDetailButton .tag{grid-column:1}.detailHint{grid-column:2;grid-row:1 / span 2;color:#276447;font-size:14px}
+    .taskDetails{width:min(540px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;border:1px solid #d6e5dc;border-radius:24px;padding:24px;color:#17312d;background:#fff;box-shadow:0 22px 80px #17312d40}
+    .taskDetails::backdrop{background:#10282299}.detailHeading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:15px;border-bottom:1px solid #e8efeb}
+    .detailHeading h2{margin:0 0 5px;font-size:24px;overflow-wrap:anywhere}.detailHeading .icon{flex:none}.detailLabel{font-size:16px;margin:15px 0 6px}.detailText{white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;margin-bottom:16px}.detailText.muted{color:#61756f}.detailActions{display:flex;flex-wrap:wrap;gap:8px}.taskDetails form[hidden]{display:none}
   </style></head>
 <body><main>
   <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></header>
@@ -27,8 +36,29 @@
       </form>
     </details></section>
   <div class="layout"><section class="panel"><div class="panelHead"><div><h2>当天任务</h2><div class="muted" id="dayInfo"></div></div></div><div id="taskList"></div></section>
-  <aside class="panel"><h2>添加任务</h2><p class="muted">周期任务会按规则每天自动出现在清单中。</p><form class="form" id="taskForm"><div class="formTarget" id="formTarget" aria-live="polite"></div><div><label for="title">任务名称</label><input id="title" maxlength="100" required placeholder="例如：阅读 20 分钟"></div><div><label for="repeat">重复方式</label><select id="repeat"><option value="once">仅这一天</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周指定日期</option><option value="monthly">每月同一天</option></select></div><div class="days" id="days"><label><input type="checkbox" value="1"><span>周一</span></label><label><input type="checkbox" value="2"><span>周二</span></label><label><input type="checkbox" value="3"><span>周三</span></label><label><input type="checkbox" value="4"><span>周四</span></label><label><input type="checkbox" value="5"><span>周五</span></label><label><input type="checkbox" value="6"><span>周六</span></label><label><input type="checkbox" value="0"><span>周日</span></label></div><div id="formError" class="error" role="alert"></div><button class="primary" type="submit">加入清单</button></form><div class="tools"><button class="secondary small" id="export" type="button">导出备份</button><button class="secondary small" id="importButton" type="button">导入备份</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint">数据保存在当前浏览器。换设备或清除浏览器数据前，请导出备份。勾选记录按日期独立保存。</p></aside></div>
-</main><script>
+  <aside class="panel"><h2>添加任务</h2><p class="muted">周期任务会按规则每天自动出现在清单中。</p><form class="form" id="taskForm"><div class="formTarget" id="formTarget" aria-live="polite"></div><div><label for="title">任务名称</label><input id="title" maxlength="100" required placeholder="例如：阅读 20 分钟"></div>
+    <div><label for="description">详细描述 <span class="muted">（选填）</span></label><textarea id="description" rows="3" maxlength="4000" placeholder="记录步骤、注意事项或其他信息"></textarea></div>
+    <div><label for="repeat">重复方式</label><select id="repeat"><option value="once">仅这一天</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周指定日期</option><option value="monthly">每月同一天</option></select></div><div class="days" id="days"><label><input type="checkbox" value="1"><span>周一</span></label><label><input type="checkbox" value="2"><span>周二</span></label><label><input type="checkbox" value="3"><span>周三</span></label><label><input type="checkbox" value="4"><span>周四</span></label><label><input type="checkbox" value="5"><span>周五</span></label><label><input type="checkbox" value="6"><span>周六</span></label><label><input type="checkbox" value="0"><span>周日</span></label></div><div id="formError" class="error" role="alert"></div><button class="primary" type="submit">加入清单</button></form><div class="tools"><button class="secondary small" id="export" type="button">导出备份</button><button class="secondary small" id="importButton" type="button">导入备份</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint">数据保存在当前浏览器。换设备或清除浏览器数据前，请导出备份。勾选记录按日期独立保存。</p></aside></div>
+</main>
+<dialog class="taskDetails" id="taskDetails" aria-labelledby="detailTitle">
+  <header class="detailHeading">
+    <div><h2 id="detailTitle"></h2><p class="muted" id="detailDate"></p><p class="muted" id="detailSchedule"></p></div>
+    <button type="button" class="icon" id="closeDetails" autofocus>关闭</button>
+  </header>
+  <section id="descriptionView">
+    <h3 class="detailLabel">详细描述</h3>
+    <p class="detailText" id="detailDescription"></p>
+    <button type="button" class="secondary" id="editDescription"></button>
+  </section>
+  <form class="form" id="descriptionForm" hidden>
+    <div><label for="detailEdit">详细描述</label><textarea id="detailEdit" rows="5" maxlength="4000"></textarea></div>
+    <div class="detailActions">
+      <button type="submit" class="primary">保存描述</button>
+      <button type="button" class="secondary" id="cancelDescription">取消</button>
+    </div>
+  </form>
+</dialog>
+<script>
 (() => {
   const storageKey = 'daily-todo-v1';
   const $ = id => document.getElementById(id);
@@ -42,11 +72,14 @@
   const labels = { once: '单次任务', daily: '每天', weekdays: '工作日', weekly: '每周', monthly: '每月' };
   const grid = $('calendarGrid');
   const repeat = $('repeat');
+  const details = $('taskDetails');
+  const descriptionForm = $('descriptionForm');
   let lastToday = today();
   let selected = lastToday;
   let rangeEnd = null;
   let viewMonth = monthStart(parse(selected));
   let drag = null;
+  let detailTask = null;
   let db = { tasks: [], done: {} };
 
   function validBackup(data) {
@@ -152,6 +185,52 @@
     $('days').classList.toggle('show', repeat.value === 'weekly');
   }
 
+  function taskSchedule(task) {
+    if (!task.end) return labels[task.repeat];
+    const frequency = task.repeat === 'once' ? '每天' : labels[task.repeat];
+    return `${task.start} 至 ${task.end} · ${frequency}`;
+  }
+
+  function renderDescription() {
+    const description = detailTask.description || '';
+    $('detailDescription').textContent = description || '还没有添加描述。';
+    $('detailDescription').classList.toggle('muted', !description);
+    $('editDescription').textContent = description ? '编辑描述' : '添加描述';
+  }
+
+  function toggleDescriptionEditor(editing) {
+    descriptionForm.hidden = !editing;
+    $('descriptionView').hidden = editing;
+    if (editing) {
+      $('detailEdit').value = detailTask.description || '';
+      $('detailEdit').focus();
+    } else {
+      $('editDescription').focus();
+    }
+  }
+
+  function openTaskDetails(task, date) {
+    detailTask = task;
+    $('detailTitle').textContent = task.title;
+    $('detailDate').textContent = `${date} · ${db.done[date]?.[task.id] ? '已完成' : '待完成'}`;
+    $('detailSchedule').textContent = taskSchedule(task);
+    renderDescription();
+    descriptionForm.hidden = true;
+    $('descriptionView').hidden = false;
+    details.showModal();
+  }
+
+  $('closeDetails').onclick = () => details.close();
+  $('editDescription').onclick = () => toggleDescriptionEditor(true);
+  $('cancelDescription').onclick = () => toggleDescriptionEditor(false);
+  descriptionForm.onsubmit = event => {
+    event.preventDefault();
+    detailTask.description = $('detailEdit').value.trim();
+    save();
+    renderDescription();
+    toggleDescriptionEditor(false);
+  };
+
   function renderTasks() {
     $('dateLabel').textContent = dayFormat.format(parse(selected));
     $('dayInfo').textContent = selected === today() ? `今天 · ${selected}` : selected;
@@ -185,15 +264,22 @@
         save();
         render();
       };
-      const body = document.createElement('div');
-      body.className = 'body';
-      const title = document.createElement('div');
+      const body = document.createElement('button');
+      body.type = 'button';
+      body.className = 'body taskDetailButton';
+      body.setAttribute('aria-haspopup', 'dialog');
+      body.setAttribute('aria-label', `查看 ${task.title} 的详情`);
+      body.onclick = () => openTaskDetails(task, selected);
+      const title = document.createElement('span');
       title.className = 'name';
       title.textContent = task.title;
-      const tag = document.createElement('div');
+      const tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = task.end ? `${task.start} 至 ${task.end} · ${task.repeat === 'once' ? '每天' : labels[task.repeat]}` : labels[task.repeat];
-      body.append(title, tag);
+      tag.textContent = taskSchedule(task);
+      const hint = document.createElement('span');
+      hint.className = 'detailHint';
+      hint.textContent = '详情';
+      body.append(title, tag, hint);
       const remove = document.createElement('button');
       remove.className = 'icon';
       remove.textContent = '删除';
@@ -285,11 +371,13 @@
       $('formError').textContent = '请至少选择一个星期。';
       return;
     }
-    const task = { id: crypto.randomUUID(), title, repeat: repeat.value, days, start: selected };
+    const description = $('description').value.trim();
+    const task = { id: crypto.randomUUID(), title, description, repeat: repeat.value, days, start: selected };
     if (rangeEnd) task.end = rangeEnd;
     db.tasks.push(task);
     save();
     $('title').value = '';
+    $('description').value = '';
     render();
     $('title').focus({ preventScroll: true });
   };
