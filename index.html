@@ -32,13 +32,21 @@
     .planPreview{margin-top:16px;border-top:1px solid #e8efeb;padding-top:14px}.planPreview h3{margin:0 0 10px;font-size:17px}
     .planItems{display:grid;gap:7px;margin-bottom:12px}.planItem{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;padding:10px;border:1px solid #e2ebe7;border-radius:11px;background:#f8fbf9;cursor:pointer}
     .planItem input{width:20px;height:20px;accent-color:#248659}.planItem strong,.planItem time,.planItem small{display:block;overflow-wrap:anywhere}.planItem time,.planItem small{font-size:14px;color:#55726a}.planItem small{white-space:pre-wrap}
-    .planSaved{margin:10px 0 0;color:#246048;font-size:14px}.planSaved:empty{margin:0}
+    .appNotice{margin:10px 0 0;color:#246048;font-size:14px}.appNotice:empty{margin:0}
     @media(max-width:760px){.headerControls{width:100%;justify-content:flex-start}.planner{padding:16px}.planFields{gap:6px}}
     @media(max-width:350px){.planFields{grid-template-columns:1fr}}
+  </style><style>
+    .taskDetails [hidden]{display:none}.scheduleActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .taskEditRules{display:grid;gap:12px;margin:0;padding:0;border:0;min-width:0}
+    .taskDetails .editHelp{font-size:14px;margin:5px 0 0}.taskDetails .error:empty{min-height:0}
+    .reminderOptions{display:grid;gap:9px;margin:3px 0}
+    .reminderOption{display:grid;grid-template-columns:minmax(0,1fr) 114px;gap:10px;align-items:center;padding:9px;background:#f3f8f5;border-radius:11px}
+    .reminderOption label{display:flex;align-items:center;gap:7px}.reminderOption input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:#248659}
+    .reminderOption input[type=time]{min-width:0}.reminderOption input:disabled{opacity:.55}.reminderStatus{font-size:14px;color:#276447;margin-top:10px}
   </style></head>
 <body><main>
-  <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="headerControls"><button id="openPlanner" class="primary" type="button" aria-haspopup="dialog">AI 制定计划</button><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></div></header>
-  <p class="planSaved" id="planSaved" role="status"></p>
+  <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="headerControls"><button id="openReminders" class="secondary" type="button" aria-haspopup="dialog">每日提醒</button><button id="openPlanner" class="primary" type="button" aria-haspopup="dialog">AI 制定计划</button><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></div></header>
+  <p class="appNotice" id="appNotice" role="status"></p>
   <section class="hero"><div><p>当天进度</p><strong id="progressText">0 / 0 已完成</strong><p id="progressMessage">从一件小事开始吧。</p></div><div class="ring" id="ring"><span id="percent">0%</span></div></section>
   <section class="panel calendar" aria-label="月日历"><div class="calendarTop"><h2 id="monthLabel" aria-live="polite"></h2><div class="calendarActions"><button class="secondary small" id="monthPrev" type="button" aria-label="上个月">上个月</button><button class="secondary small" id="monthNext" type="button" aria-label="下个月">下个月</button></div></div><p class="calendarHint">点选一天，或在日历上拖动、滑动选取一段日期。格内数字表示已完成 / 总数。</p>
     <div class="calendarGrid" id="calendarGrid"></div>
@@ -61,6 +69,30 @@
     <div><h2 id="detailTitle"></h2><p class="muted" id="detailDate"></p><p class="muted" id="detailSchedule"></p></div>
     <button type="button" class="icon" id="closeDetails" autofocus>关闭</button>
   </header>
+  <div class="scheduleActions" id="scheduleActions">
+    <button type="button" class="secondary" id="openTaskEdit">编辑任务</button>
+    <button type="button" class="secondary" id="moveTaskToday">移到今天</button>
+  </div>
+  <form class="form" id="taskEditForm" hidden>
+    <div id="taskEditScopeRow"><label for="taskEditScope">修改范围</label>
+      <select id="taskEditScope"><option value="this">只改这一次</option><option value="future">从这一天起修改后续安排</option></select>
+    </div>
+    <div><label for="taskEditTitle">任务名称</label><input id="taskEditTitle" maxlength="100" required></div>
+    <div><label for="taskEditDate">日期</label><input id="taskEditDate" type="date" min="1900-01-01" max="9999-12-31" required></div>
+    <fieldset class="taskEditRules" id="taskEditRules">
+      <div><label for="taskEditRepeat">重复方式</label>
+        <select id="taskEditRepeat"><option value="once">单次或连续日期</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周指定日期</option><option value="monthly">每月同一天</option></select>
+      </div>
+      <div class="days" id="taskEditDays" role="group" aria-label="每周重复日期">
+        <label><input type="checkbox" value="1"><span>周一</span></label><label><input type="checkbox" value="2"><span>周二</span></label><label><input type="checkbox" value="3"><span>周三</span></label><label><input type="checkbox" value="4"><span>周四</span></label><label><input type="checkbox" value="5"><span>周五</span></label><label><input type="checkbox" value="6"><span>周六</span></label><label><input type="checkbox" value="0"><span>周日</span></label>
+      </div>
+      <div><label for="taskEditEnd">结束日期（选填）</label><input id="taskEditEnd" type="date" max="9999-12-31">
+        <p class="muted editHelp">选择「单次或连续日期」并填写结束日期时，任务会出现在范围内的每一天。</p>
+      </div>
+    </fieldset>
+    <div class="detailActions"><button type="submit" class="primary">保存修改</button><button type="button" class="secondary" id="cancelTaskEdit">取消</button></div>
+  </form>
+  <p class="error" id="taskEditError" role="alert"></p>
   <section id="descriptionView">
     <h3 class="detailLabel">详细描述</h3>
     <p class="detailText" id="detailDescription"></p>
@@ -73,6 +105,21 @@
       <button type="button" class="secondary" id="cancelDescription">取消</button>
     </div>
   </form>
+</dialog>
+<dialog class="taskDetails" id="reminderDialog" aria-labelledby="reminderHeading">
+  <header class="detailHeading">
+    <div><h2 id="reminderHeading">每日提醒</h2><p class="muted">选好时间并导入系统日历。网页关闭后，日历仍可按时提醒。</p></div>
+    <button type="button" class="icon" id="closeReminders">关闭</button>
+  </header>
+  <form class="form" id="reminderForm">
+    <div class="reminderOptions">
+      <div class="reminderOption"><label><input type="checkbox" id="morningEnabled" checked>查看今天的任务</label><input type="time" id="morningTime" aria-label="查看任务的时间" value="09:00" required></div>
+      <div class="reminderOption"><label><input type="checkbox" id="eveningEnabled" checked>检查未完成任务</label><input type="time" id="eveningTime" aria-label="检查未完成任务的时间" value="21:00" required></div>
+    </div>
+    <button class="primary" type="submit">下载日历提醒（.ics）</button>
+  </form>
+  <p id="reminderStatus" class="reminderStatus" role="status"></p>
+  <p class="muted editHelp">导入后请确认日历通知已开启。更改时间时，先删除日历里的旧提醒，再导入新文件。</p>
 </dialog>
 <dialog class="taskDetails planner" id="aiPlanner" aria-labelledby="planHeading">
   <header class="detailHeading">
@@ -125,6 +172,7 @@
   let viewMonth = monthStart(parse(selected));
   let drag = null;
   let detailTask = null;
+  let detailTaskDate = null;
   let db = { tasks: [], done: {} };
 
   function validBackup(data) {
@@ -140,6 +188,7 @@
 
   function appears(task, key) {
     if (key < task.start || (task.end && key > task.end)) return false;
+    if (Array.isArray(task.skipDates) && task.skipDates.includes(key)) return false;
     const date = parse(key);
     const weekday = date.getDay();
     switch (task.repeat) {
@@ -245,6 +294,7 @@
 
   function toggleDescriptionEditor(editing) {
     descriptionForm.hidden = !editing;
+    $('scheduleActions').hidden = editing;
     $('descriptionView').hidden = editing;
     if (editing) {
       $('detailEdit').value = detailTask.description || '';
@@ -256,6 +306,11 @@
 
   function openTaskDetails(task, date) {
     detailTask = task;
+    detailTaskDate = date;
+    $('taskEditForm').hidden = true;
+    $('taskEditError').textContent = '';
+    $('scheduleActions').hidden = false;
+    $('moveTaskToday').hidden = date === today();
     $('detailTitle').textContent = task.title;
     $('detailDate').textContent = `${date} · ${db.done[date]?.[task.id] ? '已完成' : '待完成'}`;
     $('detailSchedule').textContent = taskSchedule(task);
@@ -492,7 +547,7 @@
     planStatus.classList.toggle('planError', error);
   }
 
-  function validPlanDate(value) {
+  function isDateKey(value) {
     return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '1900-01-01' && dateKey(parse(value)) === value;
   }
 
@@ -501,7 +556,7 @@
     const start = planStart.value;
     const end = planEnd.value;
     if (requireGoal && !goal) throw Error('请先填写最终目标。');
-    if (!validPlanDate(start) || !validPlanDate(end) || end < start) throw Error('请选择有效的起止日期，截止日期应在开始日期当天或之后。');
+    if (!isDateKey(start) || !isDateKey(end) || end < start) throw Error('请选择有效的起止日期，截止日期应在开始日期当天或之后。');
     return { goal, start, end };
   }
 
@@ -528,7 +583,7 @@
       const date = task?.date;
       const title = typeof task?.title === 'string' ? task.title.trim() : '';
       const description = typeof task?.description === 'string' ? task.description.trim() : '';
-      if (!validPlanDate(date) || date < start || date > end) throw Error(`第 ${index + 1} 条任务的日期无效或超出所选范围。`);
+      if (!isDateKey(date) || date < start || date > end) throw Error(`第 ${index + 1} 条任务的日期无效或超出所选范围。`);
       if (!title || title.length > 100 || description.length > 4000) throw Error(`第 ${index + 1} 条任务缺少标题，或标题、描述过长。`);
       return { date, title, description };
     }).sort((a, b) => a.date.localeCompare(b.date));
@@ -718,7 +773,252 @@
     planMessage('');
     planner.close();
     pickDates(added[0].start);
-    $('planSaved').textContent = `已加入 ${added.length} 项计划任务。`;
+    $('appNotice').textContent = `已加入 ${added.length} 项计划任务。`;
+  };
+
+
+  function isSeries(task) {
+    return task.repeat !== 'once' || Boolean(task.end && task.end > task.start);
+  }
+
+  function previousDay(key) {
+    const date = parse(key);
+    date.setDate(date.getDate() - 1);
+    return dateKey(date);
+  }
+
+  function reviseTask(data, original, occurrence, draft, onlyOne) {
+    const series = isSeries(original);
+    const separate = series && onlyOne;
+    const nextId = series ? crypto.randomUUID() : original.id;
+    const updated = {
+      id: nextId, title: draft.title, description: original.description || '',
+      start: draft.start, repeat: draft.repeat, days: draft.days,
+    };
+    if (draft.end) updated.end = draft.end;
+    if (series && !onlyOne && original.skipDates) {
+      updated.skipDates = original.skipDates.filter(date => date > occurrence && date >= updated.start);
+    }
+
+    const tasks = data.tasks.flatMap(task => {
+      if (task.id !== original.id) return [task];
+      if (separate) {
+        const skipDates = [...new Set([...(task.skipDates || []), occurrence])];
+        return [{ ...task, skipDates }, updated];
+      }
+      if (series && task.start < occurrence) {
+        return [{ ...task, end: previousDay(occurrence) }, updated];
+      }
+      return [updated];
+    });
+    const done = { ...data.done };
+    function reassign(from, to) {
+      if (!data.done[from]?.[original.id]) return;
+      done[from] = { ...done[from] };
+      delete done[from][original.id];
+      done[to] = { ...done[to], [nextId]: true };
+    }
+
+    if (!series || onlyOne) {
+      reassign(occurrence, draft.start);
+    } else {
+      // Keep checks on dates still present in the new schedule. The edited
+      // occurrence follows its new date, while earlier history stays intact.
+      for (const [date, checks] of Object.entries(data.done)) {
+        if (date <= occurrence || !checks[original.id]) continue;
+        if (appears(updated, date)) reassign(date, date);
+        else {
+          done[date] = { ...done[date] };
+          delete done[date][original.id];
+        }
+      }
+      reassign(occurrence, draft.start);
+    }
+    return { ...data, tasks, done };
+  }
+
+  const taskEditForm = $('taskEditForm');
+  const taskEditScope = $('taskEditScope');
+  const taskEditRepeat = $('taskEditRepeat');
+  const editDate = $('taskEditDate');
+
+  function onlyThisTask() {
+    return isSeries(detailTask) && taskEditScope.value === 'this';
+  }
+
+  function syncTaskEdit() {
+    const onlyOne = onlyThisTask();
+    const rules = $('taskEditRules');
+    rules.hidden = rules.disabled = onlyOne;
+    $('taskEditDays').classList.toggle('show', !onlyOne && taskEditRepeat.value === 'weekly');
+    editDate.min = !onlyOne && isSeries(detailTask) ? detailTaskDate : '1900-01-01';
+    $('taskEditEnd').min = editDate.value || editDate.min;
+    $('taskEditError').textContent = '';
+  }
+
+  function toggleTaskEditor(editing) {
+    taskEditForm.hidden = !editing;
+    $('descriptionView').hidden = editing;
+    $('scheduleActions').hidden = editing;
+    $('taskEditError').textContent = '';
+    if (!editing) {
+      $('openTaskEdit').focus();
+      return;
+    }
+    $('taskEditTitle').value = detailTask.title;
+    editDate.value = detailTaskDate;
+    $('taskEditEnd').value = detailTask.end || '';
+    taskEditScope.value = 'this';
+    $('taskEditScopeRow').hidden = !isSeries(detailTask);
+    taskEditRepeat.value = detailTask.repeat;
+    for (const day of $('taskEditDays').querySelectorAll('input')) {
+      day.checked = Boolean(detailTask.days?.includes(Number(day.value)));
+    }
+    syncTaskEdit();
+    $('taskEditTitle').focus();
+  }
+
+  function applyTaskEdit(draft, onlyOne) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      const current = validBackup(saved) ? saved : db;
+      const original = current.tasks.find(task => task.id === detailTask.id);
+      if (!original || !appears(original, detailTaskDate)) {
+        $('taskEditError').textContent = '这个任务已在其他页面修改，请重新打开详情。';
+        return;
+      }
+      const updated = reviseTask(current, original, detailTaskDate, draft, onlyOne);
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      db = updated;
+    } catch {
+      $('taskEditError').textContent = '未保存修改，请检查浏览器存储后重试。';
+      return;
+    }
+    const moved = draft.start !== detailTaskDate;
+    details.close();
+    pickDates(draft.start);
+    $('appNotice').textContent = moved ? '任务已改期至 ' + draft.start + '。' : '任务已更新。';
+  }
+
+  $('openTaskEdit').onclick = () => toggleTaskEditor(true);
+  $('cancelTaskEdit').onclick = () => toggleTaskEditor(false);
+  $('moveTaskToday').onclick = () => {
+    const start = today();
+    if (start === detailTaskDate) return;
+    applyTaskEdit({ title: detailTask.title, start, repeat: 'once', days: [] }, true);
+  };
+  taskEditScope.onchange = taskEditRepeat.onchange = editDate.onchange = syncTaskEdit;
+  taskEditForm.onsubmit = event => {
+    event.preventDefault();
+    const title = $('taskEditTitle').value.trim();
+    const start = editDate.value;
+    const onlyOne = onlyThisTask();
+    const repeat = onlyOne ? 'once' : taskEditRepeat.value;
+    const end = onlyOne ? '' : $('taskEditEnd').value;
+    const days = repeat === 'weekly' ? [...$('taskEditDays').querySelectorAll('input:checked')].map(day => Number(day.value)) : [];
+    const error = $('taskEditError');
+    if (!title || !isDateKey(start) || (end && (!isDateKey(end) || end < start))) {
+      error.textContent = '请检查任务名称、日期和结束日期。';
+      return;
+    }
+    if (!onlyOne && isSeries(detailTask) && start < detailTaskDate) {
+      error.textContent = '修改以后安排时，新日期应在本次日期当天或之后。';
+      return;
+    }
+    if (!appears({ start, end, repeat, days }, start)) {
+      error.textContent = '开始日期应符合所选的重复规则。';
+      return;
+    }
+    if (onlyOne && title === detailTask.title && start === detailTaskDate) {
+      toggleTaskEditor(false);
+      return;
+    }
+    applyTaskEdit({ title, start, end, repeat, days }, onlyOne);
+  };
+
+
+  const reminderDialog = $('reminderDialog');
+  const reminderKey = 'daily-todo-reminders-v1';
+  const calendarUrl = 'https://wangzzz929qaq-tech.github.io/Daily-todo/';
+  const dailyReminders = [
+    { id: 'morning', time: '09:00', title: '每日待办 · 查看今天的任务' },
+    { id: 'evening', time: '21:00', title: '每日待办 · 检查未完成任务' },
+  ];
+
+  function syncReminderInputs() {
+    for (const { id } of dailyReminders) {
+      $(id + 'Time').disabled = !$(id + 'Enabled').checked;
+    }
+  }
+
+  function calendarReminderFile(reminders, now = new Date()) {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Daily Todo//Daily Reminders//ZH', 'CALSCALE:GREGORIAN'];
+    const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    for (const { title, time } of reminders) {
+      const day = new Date(now);
+      const [hour, minute] = time.split(':').map(Number);
+      day.setHours(hour, minute, 0, 0);
+      if (day <= now) day.setDate(day.getDate() + 1);
+      const date = dateKey(day).replaceAll('-', '');
+      lines.push(
+        'BEGIN:VEVENT',
+        'UID:' + crypto.randomUUID() + '@daily-todo',
+        'DTSTAMP:' + stamp,
+        'DTSTART:' + date + 'T' + time.replace(':', '') + '00',
+        'DURATION:PT5M',
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:' + title,
+        'DESCRIPTION:' + calendarUrl,
+        'URL:' + calendarUrl,
+        'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + title,
+        'END:VALARM',
+        'END:VEVENT',
+      );
+    }
+    lines.push('END:VCALENDAR', '');
+    return lines.join('\r\n');
+  }
+
+  $('openReminders').onclick = () => {
+    let settings = {};
+    try { settings = JSON.parse(localStorage.getItem(reminderKey)) || {}; } catch { /* Use defaults. */ }
+    for (const { id, time } of dailyReminders) {
+      $(id + 'Enabled').checked = settings[id]?.enabled ?? true;
+      $(id + 'Time').value = settings[id]?.time || time;
+    }
+    syncReminderInputs();
+    $('reminderStatus').textContent = '';
+    reminderDialog.showModal();
+  };
+  $('closeReminders').onclick = () => reminderDialog.close();
+  for (const { id } of dailyReminders) $(id + 'Enabled').onchange = () => {
+    syncReminderInputs();
+    $('reminderStatus').textContent = '';
+  };
+  $('reminderForm').onsubmit = event => {
+    event.preventDefault();
+    const settings = Object.fromEntries(dailyReminders.map(({ id }) => [id, {
+      enabled: $(id + 'Enabled').checked, time: $(id + 'Time').value,
+    }]));
+    const chosen = dailyReminders.filter(({ id }) => settings[id].enabled);
+    const status = $('reminderStatus');
+    if (!chosen.length) {
+      status.textContent = '请至少选择一项提醒。';
+      return;
+    }
+    const calendar = calendarReminderFile(chosen.map(item => ({ ...item, time: settings[item.id].time })));
+    try { localStorage.setItem(reminderKey, JSON.stringify(settings)); } catch { /* Download still works. */ }
+    const url = URL.createObjectURL(new Blob([calendar], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '每日待办提醒.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = '已下载。请导入日历，并检查事件已开启通知。';
   };
 
   function refreshDate() {
