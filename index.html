@@ -43,13 +43,24 @@
     .reminderOption{display:grid;grid-template-columns:minmax(0,1fr) 114px;gap:10px;align-items:center;padding:9px;background:#f3f8f5;border-radius:11px}
     .reminderOption label{display:flex;align-items:center;gap:7px}.reminderOption input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:#248659}
     .reminderOption input[type=time]{min-width:0}.reminderOption input:disabled{opacity:.55}.reminderStatus{font-size:14px;color:#276447;margin-top:10px}
+  </style><style>
+    .topicDots{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;margin:3px 0}
+    .topicDot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--topic-color);box-shadow:0 0 0 1px #fff}
+    .topicLegend{margin-top:12px;padding:11px 0 0;border-top:1px solid #e8efeb}
+    .topicLegendContent,.topicLegendItems,.taskMeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+    .topicLegendItems{min-width:0}.topicLegendCaption{font-size:14px;font-weight:650;color:#49665b}
+    .topicLabel{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:2px 8px;border-radius:12px;background:#eff5f2;color:#254b3d;font-size:13px;overflow-wrap:anywhere}
+    .taskMeta{grid-column:1;gap:4px 8px}.taskMeta .tag{margin-top:0}.detailTopic{margin-top:5px}
+    @media(max-width:440px){.topicDots{gap:3px}.topicDot{width:8px;height:8px}}
+    @media(forced-colors:active){.topicDot{forced-color-adjust:none;box-shadow:0 0 0 1px Canvas}}
   </style></head>
 <body><main>
   <header class="top"><div><div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h1>每日待办</h1><p>把今天做好，明天自然会来。</p></div><div class="headerControls"><button id="openReminders" class="secondary" type="button" aria-haspopup="dialog">每日提醒</button><button id="openPlanner" class="primary" type="button" aria-haspopup="dialog">AI 制定计划</button><div class="dateNav"><button id="prev" aria-label="前一天">‹</button><strong id="dateLabel"></strong><button id="next" aria-label="后一天">›</button><button id="today" class="today">今天</button></div></div></header>
   <p class="appNotice" id="appNotice" role="status"></p>
   <section class="hero"><div><p>当天进度</p><strong id="progressText">0 / 0 已完成</strong><p id="progressMessage">从一件小事开始吧。</p></div><div class="ring" id="ring"><span id="percent">0%</span></div></section>
-  <section class="panel calendar" aria-label="月日历"><div class="calendarTop"><h2 id="monthLabel" aria-live="polite"></h2><div class="calendarActions"><button class="secondary small" id="monthPrev" type="button" aria-label="上个月">上个月</button><button class="secondary small" id="monthNext" type="button" aria-label="下个月">下个月</button></div></div><p class="calendarHint">点选一天，或在日历上拖动、滑动选取一段日期。格内数字表示已完成 / 总数。</p>
+  <section class="panel calendar" aria-label="月日历"><div class="calendarTop"><h2 id="monthLabel" aria-live="polite"></h2><div class="calendarActions"><button class="secondary small" id="monthPrev" type="button" aria-label="上个月">上个月</button><button class="secondary small" id="monthNext" type="button" aria-label="下个月">下个月</button></div></div><p class="calendarHint">点选一天，或在日历上拖动、滑动选取一段日期。色点表示主题，数字表示已完成 / 总数。</p>
     <div class="calendarGrid" id="calendarGrid"></div>
+    <div class="topicLegend" id="topicLegend" hidden><div class="topicLegendContent"><span class="topicLegendCaption">主题</span><div class="topicLegendItems" id="topicLegendItems"></div></div></div>
     <div class="rangeSummary"><span id="rangeSummary" aria-live="polite"></span><button type="button" id="clearRange" hidden>清除范围</button><a href="#title">添加任务</a></div>
     <details class="rangePicker">
       <summary>输入起止日期</summary>
@@ -61,12 +72,14 @@
     </details></section>
   <div class="layout"><section class="panel"><div class="panelHead"><div><h2>当天任务</h2><div class="muted" id="dayInfo"></div></div></div><div id="taskList"></div></section>
   <aside class="panel"><h2>添加任务</h2><p class="muted">周期任务会按规则每天自动出现在清单中。</p><form class="form" id="taskForm"><div class="formTarget" id="formTarget" aria-live="polite"></div><div><label for="title">任务名称</label><input id="title" maxlength="100" required placeholder="例如：阅读 20 分钟"></div>
+    <div><label for="taskTopic">主题（选填）</label><input id="taskTopic" maxlength="40" list="topicOptions" placeholder="例如：英语学习" autocomplete="off"></div>
     <div><label for="description">详细描述 <span class="muted">（选填）</span></label><textarea id="description" rows="3" maxlength="4000" placeholder="记录步骤、注意事项或其他信息"></textarea></div>
     <div><label for="repeat">重复方式</label><select id="repeat"><option value="once">仅这一天</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周指定日期</option><option value="monthly">每月同一天</option></select></div><div class="days" id="days"><label><input type="checkbox" value="1"><span>周一</span></label><label><input type="checkbox" value="2"><span>周二</span></label><label><input type="checkbox" value="3"><span>周三</span></label><label><input type="checkbox" value="4"><span>周四</span></label><label><input type="checkbox" value="5"><span>周五</span></label><label><input type="checkbox" value="6"><span>周六</span></label><label><input type="checkbox" value="0"><span>周日</span></label></div><div id="formError" class="error" role="alert"></div><button class="primary" type="submit">加入清单</button></form><div class="tools"><button class="secondary small" id="export" type="button">导出备份</button><button class="secondary small" id="importButton" type="button">导入备份</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint">数据保存在当前浏览器。换设备或清除浏览器数据前，请导出备份。勾选记录按日期独立保存。</p></aside></div>
 </main>
+<datalist id="topicOptions"></datalist>
 <dialog class="taskDetails" id="taskDetails" aria-labelledby="detailTitle">
   <header class="detailHeading">
-    <div><h2 id="detailTitle"></h2><p class="muted" id="detailDate"></p><p class="muted" id="detailSchedule"></p></div>
+    <div><h2 id="detailTitle"></h2><p class="muted" id="detailDate"></p><p class="muted" id="detailSchedule"></p><p class="detailTopic" id="detailTopic" hidden></p></div>
     <button type="button" class="icon" id="closeDetails" autofocus>关闭</button>
   </header>
   <div class="scheduleActions" id="scheduleActions">
@@ -78,6 +91,7 @@
       <select id="taskEditScope"><option value="this">只改这一次</option><option value="future">从这一天起修改后续安排</option></select>
     </div>
     <div><label for="taskEditTitle">任务名称</label><input id="taskEditTitle" maxlength="100" required></div>
+    <div><label for="taskEditTopic">主题（选填）</label><input id="taskEditTopic" maxlength="40" list="topicOptions" placeholder="例如：英语学习" autocomplete="off"></div>
     <div><label for="taskEditDate">日期</label><input id="taskEditDate" type="date" min="1900-01-01" max="9999-12-31" required></div>
     <fieldset class="taskEditRules" id="taskEditRules">
       <div><label for="taskEditRepeat">重复方式</label>
@@ -129,6 +143,7 @@
   <form class="form" id="planForm">
     <fieldset id="planControls">
       <div><label for="planGoal">最终目标</label><textarea id="planGoal" rows="3" maxlength="1500" required autofocus placeholder="例如：下周五前完成汇报，每晚可以准备 45 分钟"></textarea></div>
+      <div><label for="planTopic">计划任务的主题（选填）</label><input id="planTopic" maxlength="40" list="topicOptions" placeholder="例如：英语学习" autocomplete="off"></div>
       <div class="planFields">
         <label for="planStart">开始日期<input id="planStart" type="date" min="1900-01-01" max="9999-12-31" required></label>
         <label for="planEnd">目标截止日期<input id="planEnd" type="date" min="1900-01-01" max="9999-12-31" required></label>
@@ -174,6 +189,7 @@
   let detailTask = null;
   let detailTaskDate = null;
   let db = { tasks: [], done: {} };
+  let topics = new Map();
 
   function validBackup(data) {
     return Array.isArray(data?.tasks) && data.done && typeof data.done === 'object';
@@ -218,11 +234,84 @@
     }
   }
 
+
+  const topicPalette = [
+    '#1d4ed8', '#b91c1c', '#15803d', '#6d28d9', '#c2410c', '#0e7490',
+    '#a21caf', '#4d7c0f', '#854d0e', '#0f766e', '#9d174d', '#4338ca',
+    '#334155', '#9a6700', '#0369a1', '#a04163',
+  ];
+
+  function topicName(value) {
+    return typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ').slice(0, 40).trim() : '';
+  }
+
+  function topicKey(value) {
+    return topicName(value).normalize('NFKC').toLowerCase();
+  }
+
+  function collectTopics(tasks) {
+    const names = new Map();
+    for (const task of tasks) {
+      const name = topicName(task.topic);
+      const key = topicKey(name);
+      if (key && !names.has(key)) names.set(key, name);
+    }
+    const usedColors = new Set();
+    return new Map([...names.keys()].sort().map((key, index) => {
+      let hash = 2166136261;
+      for (const char of key) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+      const start = (hash >>> 0) % topicPalette.length;
+      const choices = [...topicPalette.slice(start), ...topicPalette.slice(0, start)];
+      const color = choices.find(candidate => !usedColors.has(candidate))
+        || 'hsl(' + ((index * 137.508) % 360).toFixed(3) + ' 68% 38%)';
+      usedColors.add(color);
+      return [key, { name: names.get(key), color }];
+    }));
+  }
+
+  function topicDot(topic, showTitle = false) {
+    const dot = document.createElement('span');
+    dot.className = 'topicDot';
+    dot.style.setProperty('--topic-color', topic.color);
+    dot.setAttribute('aria-hidden', 'true');
+    if (showTitle) dot.title = topic.name;
+    return dot;
+  }
+
+  function topicLabel(topic) {
+    const label = document.createElement('span');
+    label.className = 'topicLabel';
+    label.append(topicDot(topic), document.createTextNode(topic.name));
+    return label;
+  }
+
+  function renderTopicLegend(visibleKeys) {
+    const legend = $('topicLegend');
+    const items = $('topicLegendItems');
+    items.replaceChildren();
+    legend.hidden = visibleKeys.size === 0;
+    for (const [key, topic] of topics) {
+      if (visibleKeys.has(key)) items.append(topicLabel(topic));
+    }
+  }
+
+  function refreshTopics() {
+    topics = collectTopics(db.tasks);
+    const options = document.createDocumentFragment();
+    for (const { name } of topics.values()) {
+      const option = document.createElement('option');
+      option.value = name;
+      options.append(option);
+    }
+    $('topicOptions').replaceChildren(options);
+  }
+
   function renderCalendar() {
     const focusedDate = grid.contains(document.activeElement) ? document.activeElement.dataset.date : null;
     const now = today();
     $('monthLabel').textContent = monthFormat.format(viewMonth);
     const days = document.createDocumentFragment();
+    const visibleTopicKeys = new Set();
     for (const weekday of ['一', '二', '三', '四', '五', '六', '日']) {
       const label = document.createElement('div');
       label.className = 'weekDay';
@@ -239,6 +328,11 @@
       const key = dateKey(date);
       const tasks = db.tasks.filter(task => appears(task, key));
       const complete = tasks.filter(task => db.done[key]?.[task.id]).length;
+      const dayTopicKeys = [...new Set(tasks.map(task => topicKey(task.topic)).filter(Boolean))].sort();
+      const dayTopics = dayTopicKeys.map(key => {
+        visibleTopicKeys.add(key);
+        return topics.get(key);
+      });
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = 'dayCell';
@@ -246,11 +340,18 @@
       cell.classList.toggle('todayCell', key === now);
       if (key === now) cell.setAttribute('aria-current', 'date');
       cell.dataset.date = key;
-      cell.setAttribute('aria-label', `${key}，${tasks.length} 项任务，已完成 ${complete} 项`);
+      const topicSummary = dayTopics.length ? '，主题：' + dayTopics.map(topic => topic.name).join('、') : '';
+      cell.setAttribute('aria-label', `${key}，${tasks.length} 项任务，已完成 ${complete} 项${topicSummary}`);
       const number = document.createElement('span');
       number.className = 'dayNumber';
       number.textContent = date.getDate();
       cell.append(number);
+      if (dayTopics.length) {
+        const dots = document.createElement('span');
+        dots.className = 'topicDots';
+        for (const topic of dayTopics) dots.append(topicDot(topic, true));
+        cell.append(dots);
+      }
       if (tasks.length) {
         const total = document.createElement('span');
         total.className = 'dayCount';
@@ -260,6 +361,7 @@
       days.append(cell);
     }
     grid.replaceChildren(days);
+    renderTopicLegend(visibleTopicKeys);
     paintSelection();
     if (focusedDate) grid.querySelector(`[data-date="${focusedDate}"]`)?.focus({ preventScroll: true });
   }
@@ -314,6 +416,10 @@
     $('detailTitle').textContent = task.title;
     $('detailDate').textContent = `${date} · ${db.done[date]?.[task.id] ? '已完成' : '待完成'}`;
     $('detailSchedule').textContent = taskSchedule(task);
+    const topic = topics.get(topicKey(task.topic));
+    const detailTopic = $('detailTopic');
+    detailTopic.replaceChildren(...(topic ? [topicLabel(topic)] : []));
+    detailTopic.hidden = !topic;
     renderDescription();
     descriptionForm.hidden = true;
     $('descriptionView').hidden = false;
@@ -379,7 +485,12 @@
       const hint = document.createElement('span');
       hint.className = 'detailHint';
       hint.textContent = '详情';
-      body.append(title, tag, hint);
+      const meta = document.createElement('span');
+      meta.className = 'taskMeta';
+      meta.append(tag);
+      const topic = topics.get(topicKey(task.topic));
+      if (topic) meta.append(topicLabel(topic));
+      body.append(title, meta, hint);
       const remove = document.createElement('button');
       remove.className = 'icon';
       remove.textContent = '删除';
@@ -396,6 +507,7 @@
   }
 
   function render() {
+    refreshTopics();
     renderCalendar();
     renderSelection();
     renderTasks();
@@ -472,7 +584,8 @@
       return;
     }
     const description = $('description').value.trim();
-    const task = { id: crypto.randomUUID(), title, description, repeat: repeat.value, days, start: selected };
+    const topic = topicName($('taskTopic').value);
+    const task = { id: crypto.randomUUID(), title, description, topic, repeat: repeat.value, days, start: selected };
     if (rangeEnd) task.end = rangeEnd;
     db.tasks.push(task);
     save();
@@ -754,8 +867,9 @@
     const checks = [...$('planItems').querySelectorAll('input')];
     const selectedTasks = planDraft.filter((_, index) => checks[index]?.checked);
     if (!selectedTasks.length) return;
+    const topic = topicName($('planTopic').value);
     const added = selectedTasks.map(({ date, title, description }) => ({
-      id: crypto.randomUUID(), title, description, repeat: 'once', days: [], start: date,
+      id: crypto.randomUUID(), title, description, topic, repeat: 'once', days: [], start: date,
     }));
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -768,7 +882,7 @@
       return;
     }
     clearPlanPreview();
-    planGoal.value = planStart.value = planEnd.value = planSource.value = '';
+    planGoal.value = planStart.value = planEnd.value = planSource.value = $('planTopic').value = '';
     $('planPromptText').hidden = true;
     planMessage('');
     planner.close();
@@ -793,6 +907,7 @@
     const nextId = series ? crypto.randomUUID() : original.id;
     const updated = {
       id: nextId, title: draft.title, description: original.description || '',
+      topic: draft.topic ?? topicName(original.topic),
       start: draft.start, repeat: draft.repeat, days: draft.days,
     };
     if (draft.end) updated.end = draft.end;
@@ -866,6 +981,7 @@
       return;
     }
     $('taskEditTitle').value = detailTask.title;
+    $('taskEditTopic').value = topicName(detailTask.topic);
     editDate.value = detailTaskDate;
     $('taskEditEnd').value = detailTask.end || '';
     taskEditScope.value = 'this';
@@ -911,6 +1027,7 @@
   taskEditForm.onsubmit = event => {
     event.preventDefault();
     const title = $('taskEditTitle').value.trim();
+    const topic = topicName($('taskEditTopic').value);
     const start = editDate.value;
     const onlyOne = onlyThisTask();
     const repeat = onlyOne ? 'once' : taskEditRepeat.value;
@@ -929,11 +1046,11 @@
       error.textContent = '开始日期应符合所选的重复规则。';
       return;
     }
-    if (onlyOne && title === detailTask.title && start === detailTaskDate) {
+    if (onlyOne && title === detailTask.title && topic === topicName(detailTask.topic) && start === detailTaskDate) {
       toggleTaskEditor(false);
       return;
     }
-    applyTaskEdit({ title, start, end, repeat, days }, onlyOne);
+    applyTaskEdit({ title, topic, start, end, repeat, days }, onlyOne);
   };
 
 
